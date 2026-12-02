@@ -4,7 +4,7 @@ import { cssFamily } from "../resumeStyle"
 const PT = 25.4 / 72
 
 // Draws the shared layout as A4 pages. It uses the same positions, fonts and line breaks as the PDF.
-export default function PageView({ layout }) {
+export default function PagesPreview({ layout }) {
   if (!layout) return <div className="page-view-loading" aria-busy="true">Laying out pages…</div>
   return (
     <div className="page-view">

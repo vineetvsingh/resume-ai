@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react"
 import { Download, Palette, PencilLine, FileText, Mail, Phone } from "lucide-react"
 import { SortableList, SortableItem, ReorderTools } from "./Sortable"
 import { buildResumePdf, layoutWithStyle } from "../pdf"
-import PageView from "./PageView"
+import PagesPreview from "./PagesPreview"
 import DesignPanel from "./DesignPanel"
 import { EditableText, Description } from "./Editable"
 import { templateSections } from "./TemplateSections"
@@ -399,7 +399,7 @@ export default function ResumePreview({ resume, onScoreClick, onSaveClick, onSav
         </div>
       </div>
 
-      {view === "pages" && <PageView layout={layout} />}
+      {view === "pages" && <PagesPreview layout={layout} />}
 
       {designOpen && (
         <DesignPanel
