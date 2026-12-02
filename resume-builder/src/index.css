@@ -371,6 +371,57 @@ button, input, textarea {
 textarea.input { resize: vertical; min-height: 96px; }
 textarea.input-tall { min-height: 220px; }
 
+/* An input with a button inside its right edge, such as the password's show/hide toggle */
+.input-wrap { position: relative; display: block; }
+.input-with-btn { padding-right: 46px; }
+.input-btn {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.input-btn:hover { color: var(--ink); }
+.input-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+
+/* Build form: demo prompt and the list of qualifications */
+.demo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  margin-bottom: 24px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+}
+.demo-bar-text { font-size: 13.5px; color: var(--ink-2); line-height: 1.45; margin: 0; flex: 1 1 220px; }
+.edu-note { font-size: 13px; margin: -4px 0 12px; }
+.edu-entry {
+  padding: 12px 14px 2px;
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.edu-entry-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.edu-entry-title { font-size: 13px; font-weight: 700; color: var(--ink-2); margin: 0; }
+.edu-entry-tools { display: flex; gap: 2px; }
+.edu-entry-tools .icon-btn-sm:hover:not(:disabled) { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.edu-entry-tools .icon-btn-sm:last-child:hover { color: var(--pen); background: var(--pen-soft); }
+.edu-entry-tools .icon-btn-sm:disabled { opacity: 0.35; cursor: not-allowed; color: var(--ink-2); background: transparent; }
+.edu-add-hint { display: block; font-size: 13px; margin: 8px 0 0; }
+
 .form-actions {
   display: flex;
   gap: 10px;

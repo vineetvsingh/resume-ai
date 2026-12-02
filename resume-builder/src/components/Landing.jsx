@@ -4,7 +4,7 @@ const STEPS = [
   { title: "Improve", text: "Get specific rewrites for weak lines, then download the finished PDF." }
 ]
 
-export default function Landing({ currentResume, onStart, onContinue, onLogin }) {
+export default function Landing({ currentResume, onStart, onDemo, onContinue, onLogin }) {
   return (
     <main className="landing">
       <section className="landing-hero">
@@ -22,9 +22,10 @@ export default function Landing({ currentResume, onStart, onContinue, onLogin })
             ) : (
               <button onClick={onStart} className="btn btn-primary">Start building</button>
             )}
+            <button onClick={onDemo} className="btn btn-ghost">Try the demo</button>
             <button onClick={onLogin} className="btn btn-ghost">Log in</button>
           </div>
-          <p className="landing-note">No account needed to build. Log in to save resumes and track your ATS scores over time.</p>
+          <p className="landing-note">No account needed to build. Try the demo to see a resume written from a sample person's details in seconds. Log in to save resumes and track your ATS scores over time.</p>
         </div>
 
         <div className="specimen" aria-hidden="true">

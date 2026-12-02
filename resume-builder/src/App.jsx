@@ -19,7 +19,8 @@ import { api, getToken, setToken, BACKEND_URL } from "./auth"
 import { contentOnly, withSettings, getLength, lengthLevel, DEFAULT_LENGTH, LATEX_SECTION_ORDER } from "./resumeLayout"
 import { getStyle, LATEX_STYLE } from "./resumeStyle"
 import { educationEntries, plainText, bulletsOf } from "./resumeData"
-import { EMPTY_FORM, resumePrompt, cleanGenerated } from "./generate"
+import { EMPTY_FORM, resumePrompt, cleanGenerated, withEducation, formFacts, formHasContent } from "./generate"
+import { DEMO_FORM } from "./examples"
 
 const TABS = ["Build", "ATS Score", "Suggestions"]
 
@@ -31,10 +32,13 @@ const TAB_COPY = {
 
 // The Build form filled from a saved resume, so regenerating keeps its details (links, dates, places)
 function formFromResume(d) {
-  const edu = educationEntries(d)[0] || {}
   const text = (v) => bulletsOf(plainText(v)).join("; ")
   const entries = (items, line) => (items || []).map(line).filter(Boolean).join("\n")
-  return {
+  const education = educationEntries(d).map((e) => ({
+    college: e.school || "", collegeLocation: e.location || "", degree: e.degree || "",
+    eduDates: e.dates || "", cgpa: e.score || "", coursework: e.coursework || ""
+  }))
+  return withEducation({
     ...EMPTY_FORM,
     name: d.name || "",
     email: d.email || "",
@@ -42,12 +46,6 @@ function formFromResume(d) {
     linkedin: d.links?.linkedin || "",
     github: d.links?.github || "",
     website: d.links?.website || "",
-    college: edu.school || "",
-    collegeLocation: edu.location || "",
-    degree: edu.degree || "",
-    eduDates: edu.dates || "",
-    cgpa: edu.score || "",
-    coursework: edu.coursework || "",
     skills: (d.skillsList || []).join(", "),
     projects: entries(d.projectsList, (p) => [p.name, p.tech && `(${p.tech})`, p.link].filter(Boolean).join(" ") + `: ${text(p.desc)}`),
     experience: entries(d.experienceList, (e) => [[e.role, e.company].filter(Boolean).join(" at "), e.location, e.dates].filter(Boolean).join(", ") + `: ${text(e.desc)}`),
@@ -55,7 +53,7 @@ function formFromResume(d) {
     achievements: entries(d.achievements, (a) => [a.title && `${a.title}:`, text(a.desc), a.year, a.link].filter(Boolean).join(" ")),
     openSource: entries(d.openSource, (o) => [o.name, o.tech && `(${o.tech})`, o.link].filter(Boolean).join(" ") + `: ${text(o.desc)}`),
     role: d.headline || ""
-  }
+  }, education)
 }
 
 async function callGroq(prompt, systemPrompt) {
@@ -188,15 +186,18 @@ export default function App() {
   const [suggestLoading, setSuggestLoading] = useState(false)
   const [suggestResult, setSuggestResult] = useState(null)
 
-  async function handleGenerate() {
-    if (!formData.name || !formData.skills) return
+  // Writes a resume from the form. `form` and `base` (the resume being replaced) default to what is on
+  // screen; the demo passes its own, since it generates in the same click that fills the form.
+  // Resolves to true once a resume is on screen.
+  async function handleGenerate(form = formData, base = resume) {
+    if (!form.name || !form.skills) return false
     setBuildLoading(true)
     setBuildError(null)
-    const level = lengthLevel(currentLength)
+    const level = lengthLevel(base ? getLength(base) : lengthChoice)
     // New resumes use the LaTeX template, which has no summary; regenerating keeps the resume's own design
-    const mode = resume ? getStyle(resume).mode : "latex"
+    const mode = base ? getStyle(base).mode : "latex"
     try {
-      const prompt = resumePrompt(formData, level, { withSummary: mode !== "latex" })
+      const prompt = resumePrompt(form, level, { withSummary: mode !== "latex" })
       const response = await callGroq(prompt, "You are a careful resume writer. You only use facts the student gave. Return only valid JSON, no markdown, no backticks.")
       const clean = response.replace(/```json|```/g, "").trim()
       let data
@@ -211,11 +212,11 @@ export default function App() {
         }
       }
       // Regenerating keeps the layout the user already chose, with the chosen length
-      const settings = resume?.settings || { style: LATEX_STYLE, sectionOrder: LATEX_SECTION_ORDER }
-      let generated = { ...cleanGenerated(data, formData), settings: { ...settings, length: level.id } }
+      const settings = base?.settings || { style: LATEX_STYLE, sectionOrder: LATEX_SECTION_ORDER }
+      let generated = { ...cleanGenerated(data, form), settings: { ...settings, length: level.id } }
       try {
         // The AI sometimes runs over the limits; trim just those parts, keeping every fact
-        const fitted = await api("/resume-length", { method: "POST", body: { resume: generated, level: level.id, mode: "fit", source: formData } })
+        const fitted = await api("/resume-length", { method: "POST", body: { resume: generated, level: level.id, mode: "fit", source: formFacts(form) } })
         generated = fitted.resume
       } catch {
         // Keep the untrimmed text rather than failing the whole generation
@@ -223,10 +224,13 @@ export default function App() {
       setResume(generated)
       setAiUndo(null)
       revealPreview()
+      setBuildLoading(false)
+      return true
     } catch (e) {
       setBuildError(e.userFacing ? e.message : "Something went wrong generating your resume. Please try again.")
     }
     setBuildLoading(false)
+    return false
   }
 
   // Scores the resume on screen, or an uploaded file's text, against a job description.
@@ -508,6 +512,31 @@ Return ONLY a JSON object with no markdown or backticks:
     openBuilder("Build")
   }
 
+  // Fills the form with a made-up person's details. From the home page it also generates their resume,
+  // so the whole flow can be seen without typing anything. Asks first if it would replace the user's work.
+  function loadDemo({ generate }) {
+    const run = () => {
+      handleClearResume()
+      setFormData(DEMO_FORM)
+      setBuildError(null)
+      openBuilder("Build")
+      if (generate) {
+        handleGenerate(DEMO_FORM, null).then((ok) => {
+          if (ok) showSaveNote("This is a demo resume for a made-up person. Edit any line, or clear the form to start your own.", 9000)
+        })
+      }
+    }
+    if (!resume && !formHasContent(formData)) return run()
+    setConfirm({
+      title: "Replace your details with the demo?",
+      message: generate
+        ? "The form will be filled with a made-up person's details and a resume written from them. Anything you have not saved will be lost."
+        : "The form will be filled with a made-up person's details. What you have typed, and any resume you have not saved, will be lost.",
+      confirmLabel: generate ? "Show the demo" : "Fill in demo details",
+      onConfirm: run
+    })
+  }
+
   function openProfile() {
     setView("profile")
     setPanelOpen(false)
@@ -631,7 +660,7 @@ Return ONLY a JSON object with no markdown or backticks:
     setLengthBusy(true)
     setBuildError(null)
     try {
-      const out = await api("/resume-length", { method: "POST", body: { resume, level: id, mode: "rewrite", source: formData } })
+      const out = await api("/resume-length", { method: "POST", body: { resume, level: id, mode: "rewrite", source: formFacts(formData) } })
       setAiUndo({ resume, label: `Changed length to ${level.label}` })
       setResume(withSettings(out.resume, { length: id }))
       setLengthChoice(id)
@@ -834,6 +863,7 @@ Return ONLY a JSON object with no markdown or backticks:
             onNewVersion={(r) => setVersionDialog({ mode: "create", source: r })}
             onEditDetails={(r) => setVersionDialog({ mode: "edit", source: r })}
             onNewResume={startNewResume}
+            onDemo={() => loadDemo({ generate: true })}
             onCheckAts={() => openBuilder("ATS Score")}
             onEditProfile={openProfile}
             onPlan={openRoadmap}
@@ -842,7 +872,7 @@ Return ONLY a JSON object with no markdown or backticks:
         ) : authChecking ? (
           <main className="dash"><p className="dash-muted">Loading your dashboard…</p></main>
         ) : (
-          <Landing currentResume={resume} onStart={startNewResume} onContinue={() => openBuilder("Build")} onLogin={() => setAuthPrompt({ action: goHome })} />
+          <Landing currentResume={resume} onStart={startNewResume} onDemo={() => loadDemo({ generate: true })} onContinue={() => openBuilder("Build")} onLogin={() => setAuthPrompt({ action: goHome })} />
         )
       ) : (
       <main className="layout">
@@ -855,8 +885,9 @@ Return ONLY a JSON object with no markdown or backticks:
               <ResumeForm
                 formData={formData}
                 setFormData={setFormData}
-                onGenerate={handleGenerate}
+                onGenerate={() => handleGenerate()}
                 onClear={handleClearForm}
+                onDemo={() => loadDemo({ generate: false })}
                 loading={buildLoading}
                 length={currentLength}
                 onLengthChange={changeLength}

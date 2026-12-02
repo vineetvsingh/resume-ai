@@ -1,5 +1,5 @@
 import { useState, useRef, useLayoutEffect } from "react"
-import { Plus, Check, UserRound, FileText, Target, Route, GitBranch } from "lucide-react"
+import { Plus, Check, UserRound, FileText, Target, Route, GitBranch, CirclePlay } from "lucide-react"
 import Menu from "./Menu"
 
 const fmtDate = (d, opts = { day: "numeric", month: "short" }) => new Date(d).toLocaleDateString(undefined, opts)
@@ -155,7 +155,7 @@ function SetupChecklist({ steps }) {
   )
 }
 
-export default function Dashboard({ data, error, currentResume, onContinue, onOpenResume, onDeleteResume, onDuplicateResume, onNewVersion, onEditDetails, onNewResume, onCheckAts, onEditProfile, onPlan, onRetry }) {
+export default function Dashboard({ data, error, currentResume, onContinue, onOpenResume, onDeleteResume, onDuplicateResume, onNewVersion, onEditDetails, onNewResume, onDemo, onCheckAts, onEditProfile, onPlan, onRetry }) {
   const [showAllPlans, setShowAllPlans] = useState(false)
 
   if (error) {
@@ -231,6 +231,10 @@ export default function Dashboard({ data, error, currentResume, onContinue, onOp
           {currentResume && (
             <button onClick={onContinue} className="btn btn-ghost">Continue editing</button>
           )}
+          <button onClick={onDemo} className="btn btn-ghost" title="See a resume written from a sample person's details">
+            <CirclePlay size={16} strokeWidth={2} />
+            Try the demo
+          </button>
           <button onClick={onNewResume} className="btn btn-primary">
             <Plus size={16} strokeWidth={2.2} />
             New resume

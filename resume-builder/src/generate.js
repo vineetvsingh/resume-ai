@@ -3,12 +3,41 @@
 
 import { educationLine, linkText } from "./resumeData"
 
+// One qualification in the form. The first sits in the form's own fields (as the profile fills it);
+// any more (an M.Tech, a PhD) are in moreEducation, in the order they appear on the resume.
+export const EMPTY_EDU = { college: "", collegeLocation: "", degree: "", eduDates: "", cgpa: "", coursework: "" }
+const EDU_KEYS = Object.keys(EMPTY_EDU)
+
 export const EMPTY_FORM = {
   name: "", email: "", phone: "", linkedin: "", github: "", website: "",
-  college: "", collegeLocation: "", degree: "", eduDates: "", cgpa: "", coursework: "",
+  ...EMPTY_EDU, moreEducation: [],
   skills: "", projects: "", experience: "", role: "",
   certifications: "", achievements: "", openSource: ""
 }
+
+// Every qualification in the form, first one included
+export const educationOf = (form) =>
+  [Object.fromEntries(EDU_KEYS.map((k) => [k, form[k] || ""])), ...(form.moreEducation || [])]
+
+// The form with its qualifications replaced; there is always at least one
+export function withEducation(form, entries) {
+  const [first = EMPTY_EDU, ...rest] = entries
+  return { ...form, ...Object.fromEntries(EDU_KEYS.map((k) => [k, first[k] || ""])), moreEducation: rest }
+}
+
+// The form as text fields only, for fact checks: the extra qualifications become one text field
+export function formFacts(form) {
+  const { moreEducation = [], ...rest } = form
+  const more = moreEducation
+    .map((e) => EDU_KEYS.map((k) => String(e[k] || "").trim()).filter(Boolean).join(", "))
+    .filter(Boolean)
+    .join("\n")
+  return more ? { ...rest, moreEducation: more } : rest
+}
+
+// True when the student has typed anything into the form
+export const formHasContent = (form) =>
+  Object.values(formFacts(form)).some((v) => typeof v === "string" && v.trim())
 
 const range = ([min, max]) => (min ? `${min} to ${max}` : `at most ${max}`)
 
@@ -50,7 +79,7 @@ const descOf = (v) => (Array.isArray(v) ? v.map(str).filter(Boolean).join("\n") 
 // Contact details, links and education come straight from the form; anything the AI adds that
 // is not in the student's text (a link, a city, a year) is dropped.
 export function cleanGenerated(data, form) {
-  const source = Object.values(form).join("\n").toLowerCase()
+  const source = Object.values(formFacts(form)).join("\n").toLowerCase()
   const said = (text) => !text || source.includes(text.toLowerCase())
   const yearsSaid = (text) => (text.match(/\d{4}/g) || []).every((y) => source.includes(y))
   const keepLink = (link) => (link && said(linkText(link)) ? link : "")
@@ -59,12 +88,13 @@ export function cleanGenerated(data, form) {
   const cats = data.skillCategories && typeof data.skillCategories === "object" ? data.skillCategories : {}
   const skillCategories = Object.fromEntries(skillsList.filter((s) => str(cats[s])).map((s) => [s, str(cats[s])]))
 
-  const educationList = form.college.trim()
-    ? [{
-        school: form.college.trim(), location: form.collegeLocation.trim(), degree: form.degree.trim(),
-        score: form.cgpa.trim(), dates: form.eduDates.trim(), coursework: form.coursework.trim()
-      }]
-    : []
+  const t = (v) => String(v || "").trim()
+  const educationList = educationOf(form)
+    .map((e) => ({
+      school: t(e.college), location: t(e.collegeLocation), degree: t(e.degree),
+      score: t(e.cgpa), dates: t(e.eduDates), coursework: t(e.coursework)
+    }))
+    .filter((e) => e.school || e.degree)
 
   return {
     name: form.name.trim() || str(data.name),

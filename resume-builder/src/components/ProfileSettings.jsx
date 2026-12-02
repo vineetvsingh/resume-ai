@@ -1,27 +1,29 @@
 import { useState } from "react"
 import { api } from "../auth"
+import { randomExampleIndex, exampleAt } from "../examples"
 
-const SECTIONS = [
+// The fields, with placeholders taken from a made-up example person
+const sectionsFor = (ex) => [
   {
     title: "About you",
     fields: [
-      { key: "name", label: "Full name", autoComplete: "name", required: true, maxLength: 80 },
-      { key: "phone", label: "Phone", type: "tel", autoComplete: "tel", placeholder: "+91 98765 43210", maxLength: 30 },
-      { key: "location", label: "City", autoComplete: "address-level2", placeholder: "Prayagraj", maxLength: 80 }
+      { key: "name", label: "Full name", autoComplete: "name", required: true, placeholder: ex.name, maxLength: 80 },
+      { key: "phone", label: "Phone", type: "tel", autoComplete: "tel", placeholder: ex.phone, maxLength: 30 },
+      { key: "location", label: "City", autoComplete: "address-level2", placeholder: ex.city, maxLength: 80 }
     ]
   },
   {
     title: "Education",
     fields: [
       { key: "college", label: "College", placeholder: "College name", maxLength: 120 },
-      { key: "cgpa", label: "CGPA or percentage", placeholder: "8.4", maxLength: 20 },
-      { key: "graduationYear", label: "Graduation year", inputMode: "numeric", placeholder: "2026", maxLength: 4, pattern: "\\d{4}" }
+      { key: "cgpa", label: "CGPA or percentage", placeholder: ex.cgpa, maxLength: 20 },
+      { key: "graduationYear", label: "Graduation year", inputMode: "numeric", placeholder: ex.gradYear, maxLength: 4, pattern: "\\d{4}" }
     ]
   },
   {
     title: "Career",
     fields: [
-      { key: "targetRole", label: "Target role", placeholder: "Software Engineer", maxLength: 80 }
+      { key: "targetRole", label: "Target role", placeholder: ex.role, maxLength: 80 }
     ]
   },
   {
@@ -38,6 +40,8 @@ export default function ProfileSettings({ user, onSaved, onBack }) {
   const [profile, setProfile] = useState(user.profile)
   const [status, setStatus] = useState(null)
   const [saving, setSaving] = useState(false)
+  const [exampleIndex] = useState(randomExampleIndex)
+  const SECTIONS = sectionsFor(exampleAt(exampleIndex))
 
   const dirty = SECTIONS.some((s) => s.fields.some((f) => (profile[f.key] || "") !== (user.profile[f.key] || "")))
 

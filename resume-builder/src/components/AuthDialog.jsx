@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react"
+import { Eye, EyeOff } from "lucide-react"
 import { api, setToken } from "../auth"
 
 export default function AuthDialog({ reason, onClose, onAuthed }) {
@@ -6,6 +7,7 @@ export default function AuthDialog({ reason, onClose, onAuthed }) {
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(false)
   const emailRef = useRef(null)
@@ -60,15 +62,32 @@ export default function AuthDialog({ reason, onClose, onAuthed }) {
               Password
               {!isLogin && <span className="field-hint"> (at least 8 characters)</span>}
             </span>
-            <input
-              className="input"
-              type="password"
-              autoComplete={isLogin ? "current-password" : "new-password"}
-              required
-              minLength={isLogin ? undefined : 8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
+            <span className="input-wrap">
+              <input
+                id="auth-password"
+                className="input input-with-btn"
+                type={showPassword ? "text" : "password"}
+                autoComplete={isLogin ? "current-password" : "new-password"}
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                required
+                minLength={isLogin ? undefined : 8}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <button
+                type="button"
+                className="input-btn"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-controls="auth-password"
+                aria-pressed={showPassword}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                title={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <EyeOff size={17} strokeWidth={2} /> : <Eye size={17} strokeWidth={2} />}
+              </button>
+            </span>
           </label>
 
           {error && <div className="alert" role="alert">{error}</div>}

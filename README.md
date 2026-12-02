@@ -10,6 +10,8 @@ Built as a final year B.Tech project at Shambhunath Institute of Engineering Tec
 
 - **AI Resume Generation** — Generate professional resumes from basic input using the GPT-OSS 20B model via Groq
 - **ATS Score Analysis** — Paste any job description and get a match score with found and missing keywords
+- **Demo** — One click fills the form with a made-up person's details and writes their resume, so you can see the whole flow without typing
+- **Multiple Qualifications** — Add every degree (for example a B.Tech, an M.Tech and a PhD); each appears in the Education section in the order you choose
 - **Upload & Check a Resume** — Upload an existing resume (PDF, Word .docx or text) to see whether ATS software can read it, then score it against a job description or get a general review
 - **AI Suggestions** — Get specific, actionable improvements for your resume based on target roles
 - **Inline Editing** — Click any section of the generated resume to edit it directly
@@ -45,6 +47,10 @@ Built as a final year B.Tech project at Shambhunath Institute of Engineering Tec
 
 ## Recent Updates
 
+- **Try the demo.** The home page and dashboard have a Try the demo button that fills the Build form with a made-up PhD scholar's details and generates the resume. The Build form also has a Fill in demo details button that only fills the form. Both ask first if they would replace your own details.
+- **Extra qualifications.** The Education section now takes any number of qualifications. Use Add another qualification, then reorder or remove them with the buttons on each one.
+- **Show password.** The login and signup password field has an eye button to show or hide what you typed.
+- **Example placeholders.** Form placeholders now come from a set of made-up people, picked at random each time, instead of fixed values.
 - **Upload a resume to check it.** The ATS Score tab can now check a resume you already have, not just one built in the app. The file is read in the browser and never stored. It is checked straight away for readable text (scanned PDFs fail), email, phone, standard section headings, page count, and tables or images. Add a job description for a match score, or leave it empty for a general review of what works and what to fix.
 - **Fixed resume generation 500 errors.** Groq removed `llama-3.1-8b-instant`, so every AI request failed. The backend now uses `openai/gpt-oss-20b`.
 - **Fixed empty AI results.** The new model used almost its whole token budget on internal reasoning and returned no JSON. Build, ATS Score and Suggestions quietly fell back to empty results. `reasoning_effort` is now `"low"` and `max_tokens` is raised from 1000 to 1500.
