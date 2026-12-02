@@ -14,12 +14,17 @@ export default function VersionDialog({ mode, isVersion, masterTitle, initial, o
 
   const showJob = mode === "create" || isVersion
 
+  // The parent passes a new onClose on every render; keep the latest in a ref so the focus below
+  // runs once, on open, and does not pull focus back to the first field while the user types
+  const onCloseRef = useRef(onClose)
+  useEffect(() => { onCloseRef.current = onClose })
+
   useEffect(() => {
     firstRef.current?.focus()
-    const onKey = (e) => { if (e.key === "Escape") onClose() }
+    const onKey = (e) => { if (e.key === "Escape") onCloseRef.current() }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [onClose])
+  }, [])
 
   async function handleSubmit(e) {
     e.preventDefault()

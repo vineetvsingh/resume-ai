@@ -67,12 +67,18 @@ function TextToggles({ label, value, onChange }) {
 
 export default function DesignPanel({ style, onChange, onPreset, onReset, onApplyAll, canApplyAll, applying, pageNote, onClose }) {
   const closeRef = useRef(null)
+  // The parent passes a new onClose on every render, so keep the latest in a ref rather than
+  // re-running the effects below: focusing the close button again would scroll the panel to the top
+  const onCloseRef = useRef(onClose)
+  useEffect(() => { onCloseRef.current = onClose })
+
+  // Focus the close button once, when the panel opens
   useEffect(() => {
     closeRef.current?.focus()
-    const onKey = (e) => { if (e.key === "Escape") onClose() }
+    const onKey = (e) => { if (e.key === "Escape") onCloseRef.current() }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [onClose])
+  }, [])
 
   const set = (patch) => onChange({ ...style, ...patch })
   const preset = presetMatching(style)

@@ -2,13 +2,16 @@ import { useEffect, useRef } from "react"
 
 export default function ConfirmDialog({ title, message, confirmLabel, onConfirm, onClose }) {
   const cancelRef = useRef(null)
+  // The parent passes a new onClose on every render; keep the latest in a ref so focus moves to Cancel once, on open
+  const onCloseRef = useRef(onClose)
+  useEffect(() => { onCloseRef.current = onClose })
 
   useEffect(() => {
     cancelRef.current?.focus()
-    const onKey = (e) => { if (e.key === "Escape") onClose() }
+    const onKey = (e) => { if (e.key === "Escape") onCloseRef.current() }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [onClose])
+  }, [])
 
   return (
     <>
