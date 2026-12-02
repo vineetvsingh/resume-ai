@@ -173,6 +173,7 @@ npm run dev
 
 ## Team
 
+- **Swapnil Sahu**
 - **Vineet Vikram Singh**
 - **Virat Shukla**
 - **Vishal Kashyap**
