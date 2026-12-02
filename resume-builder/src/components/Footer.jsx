@@ -41,6 +41,7 @@ export default function Footer() {
       <div>
         <h2 className="footer-h">Made by</h2>
         <ul className="footer-team">
+          <li>Swapnil Sahu</li>
           <li>Vineet Vikram Singh</li>
           <li>Virat Shukla</li>
           <li>Vishal Kashyap</li>
